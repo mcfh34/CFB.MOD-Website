@@ -3,10 +3,7 @@ import {computeBackgroundModel,type ModelInput} from "../lib/backgroundModel";
 import {JOB_AUDIENCE} from "../lib/githubJobAuth";
 const site=process.env.HARPER_SITE_URL??"https://harpercfbmodel.com";
 const local=process.argv.includes("--input");
-if(!local&&process.env.GITHUB_EVENT_NAME==="schedule"){
- const hour=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",hour:"2-digit",hourCycle:"h23"}).format(new Date());
- if(hour!=="12"){console.log("Skipping the other daylight-saving candidate");process.exit(0);}
-}
+// GitHub schedules in America/Chicago. A delayed runner must still calculate.
 let input:ModelInput;
 if(local)input=JSON.parse(await readFile(process.argv[process.argv.indexOf("--input")+1],"utf8"));
 else{const response=await fetch(`${site}/api/background/input`);if(response.status===202){console.log("No model profiles yet");process.exit(0);}if(!response.ok)throw Error(`Input failed: ${response.status}`);input=await response.json() as ModelInput;}
